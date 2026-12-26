@@ -1,0 +1,34 @@
+{
+  "name": "rainy-night-closing",
+  "version": "1.0.0",
+  "description": "雨夜打烊 - 第一人称 3D 逃生游戏",
+  "main": "electron/main.js",
+  "author": "3D-game",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.threedgame.rainynight",
+    "productName": "雨夜打烊",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "css/**/*", "js/**/*", "vendor/**/*", "assets/**/*", "electron/**/*", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "雨夜打烊"
+    }
+  }
+}

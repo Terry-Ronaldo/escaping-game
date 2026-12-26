@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>雨夜打烊</title>
+<link rel='stylesheet' href='./css/style.css'>
+<script type='importmap'>
+{"imports":{"three":"./vendor/three/three.module.js"}}
+</script>
+</head>
+<body>
+<div id='stage'></div>
+
+<div id='loader'>
+  <div class='ld-title'>雨夜打烊</div>
+  <div class='ld-bar'><i id='loadBar'></i></div>
+  <div id='loadTxt'>正在点亮旅店……</div>
+</div>
+
+<section id='screen-menu' class='screen hidden'>
+  <div class='bg-art'></div>
+  <div class='menu-box'>
+    <h1>雨夜打烊</h1>
+    <p class='sub'>四层山间旅店 · 第一人称脑筋急转弯逃生</p>
+    <button class='btn big' id='btnPlay'>开始游戏</button>
+    <button class='btn' id='btnSettings'>设置 · 操作按键</button>
+    <button class='btn' id='btnQuit'>退出游戏</button>
+    <p class='foot'>山雨刮倒的树枝封死了正门，后院铁门是唯一的出口。</p>
+  </div>
+</section>
+
+<section id='screen-mode' class='screen hidden'>
+  <div class='bg-art alt'></div>
+  <div class='mode-box'>
+    <h2>选择开局方式</h2>
+    <div class='cards'>
+      <button class='card' id='btnTutorial'><b>新手教程</b><span>在前台边走边学：移动、冲刺、答题、使用道具、躲避追逐者。约 3 分钟，学完直接进入正式游戏。</span><em>推荐第一次游玩</em></button>
+      <button class='card' id='btnDirect'><b>直接开始</b><span>跳过教程，直接从前台出发。所有按键都可以随时在设置里查看和修改。</span><em>熟悉玩法的玩家</em></button>
+    </div>
+    <button class='btn ghost' id='btnModeBack'>返回</button>
+  </div>
+</section>
+
+<section id='screen-settings' class='screen hidden'>
+  <div class='bg-art alt'></div>
+  <div class='set-box'>
+    <h2>设置</h2>
+    <div class='set-cols'>
+      <div>
+        <h3>操作按键</h3>
+        <p class='note'>点击按键按钮后，按下新的键盘键或鼠标键即可改键；按 Esc 取消。与其他操作冲突时会自动互换。</p>
+        <div id='keyTable'></div>
+        <button class='btn small' id='btnResetKeys'>恢复默认按键</button>
+      </div>
+      <div>
+        <h3>画面与声音</h3>
+        <label class='sl'>鼠标灵敏度 <span id='sensVal'></span><input type='range' id='sens' min='0.3' max='2.5' step='0.05'></label>
+        <label class='sl'>音量 <span id='volVal'></span><input type='range' id='volume' min='0' max='1' step='0.05'></label>
+        <label class='sl'>视野 FOV <span id='fovVal'></span><input type='range' id='fov' min='60' max='100' step='1'></label>
+        <label class='sl'>亮度 <span id='briVal'></span><input type='range' id='brightness' min='0.6' max='1.6' step='0.05'></label>
+        <label class='ck'><input type='checkbox' id='invertY'> 反转视角上下</label>
+        <label class='ck'><input type='checkbox' id='showTips'> 显示左下角按键提示</label>
+        <button class='btn small' id='btnFullscreen'>切换全屏 (F11)</button>
+      </div>
+    </div>
+    <button class='btn big' id='btnCloseSettings'>返回</button>
+  </div>
+</section>
+
+<section id='screen-pause' class='screen hidden'>
+  <div class='pause-box'>
+    <h2>暂停</h2>
+    <button class='btn big' id='btnResume'>继续游戏</button>
+    <button class='btn' id='btnPauseSettings'>设置 · 操作按键</button>
+    <button class='btn' id='btnToMenu'>返回主菜单</button>
+  </div>
+</section>
+
+<section id='screen-ending' class='screen hidden'>
+  <div class='bg-art'></div>
+  <div class='end-box'>
+    <h2 id='endTitle'></h2>
+    <p id='endText' class='sub'></p>
+    <div id='endStats' class='sub'></div>
+    <button class='btn big' id='btnAgain'>再来一次</button>
+    <button class='btn' id='btnEndMenu'>返回主菜单</button>
+  </div>
+</section>
+
+<div id='hud' class='hidden'>
+  <div id='vignette'></div>
+  <div id='crosshair'></div>
+  <div id='floorTag'>1F</div>
+  <div id='objective'><b>目标</b><span id='objText'></span></div>
+  <div id='prompt' class='hidden'></div>
+  <div id='inv'></div>
+  <div id='stamina'><i id='staminaBar'></i></div>
+  <div id='toast' class='hidden'></div>
+  <div id='chaseWarn' class='hidden'>他在附近……</div>
+  <div id='keyHints'></div>
+  <div id='tutPanel' class='hidden'>
+    <div id='tutStep'></div>
+    <h3 id='tutTitle'></h3>
+    <p id='tutText'></p>
+    <button class='btn small' id='btnTutSkip'>跳过教程</button>
+  </div>
+</div>
+
+<div id='mapPanel' class='hidden'>
+  <h3 id='mapTitle'></h3>
+  <canvas id='mapCanvas' width='520' height='300'></canvas>
+  <p class='sub'>再按一次路线图键关闭</p>
+</div>
+
+<div id='quiz' class='hidden'>
+  <div class='quiz-card'>
+    <div id='quizLoc'></div>
+    <p id='quizQ'></p>
+    <input id='quizInput' type='text' autocomplete='off' placeholder='输入答案，按回车提交'>
+    <div id='quizMsg'></div>
+    <div class='row'>
+      <button class='btn' id='quizHintBtn'>展开提示</button>
+      <button class='btn big' id='quizSubmit'>提交</button>
+      <button class='btn ghost' id='quizClose'>离开 (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<div id='fade'></div>
+<script type='module' src='./js/main.js'></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+
+# 构建与发布产物
+dist/
+rainy-night-closing/
+build/
+out/
+
+# 开发过程文件
+output/
+tmp/
+*.log
+npm-debug.log*
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
